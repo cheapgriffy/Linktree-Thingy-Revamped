@@ -15,22 +15,24 @@ import { links_list, personal_phrases, username } from './scripts/settings'
 	<debugVar class="fixed" />
 
 	<!-- main content -->
-	<section id="content" class="flex flex-col gap-5 justify-center items-center font-[Wondermail]">
-		
+	<section id="content" class="relative z-10 min-h-screen pb-14 px-4 flex flex-col justify-center items-center font-[Wondermail]">
+
 		<!-- Header -->
-		<div class="my-10 flex flex-col justify-center items-center gap-5">
+		<div class="my-6 flex flex-col justify-center items-center gap-4">
 			<ProfilePicture />
 			<TextBox :phrases="personal_phrases" :username="username" sleepTime=50 />
 		</div>
 
-		<!-- LInks -->
-		<template v-for="(item, index) in links_list" :key="item.title">
-			<LinkButton :link_obj="links_list[index]" />
-		</template>
+		<!-- Links -->
+		<div class="flex flex-col items-center gap-2.5">
+			<template v-for="(item, index) in links_list" :key="item.title">
+				<LinkButton :link_obj="links_list[index]" />
+			</template>
+		</div>
 	</section>
 
 	<!-- paralaxed background -->
-	<div id="bg-wrapper" class="-z-1 overflow-hidden w-screen h-screen fixed top-0 left-0">
+	<div id="bg-wrapper" class="overflow-hidden w-screen h-screen fixed top-0 left-0 bg-[#0b0d12] pointer-events-none">
 		<Background />
 	</div>
 </template>
@@ -47,5 +49,16 @@ import { links_list, personal_phrases, username } from './scripts/settings'
 
 #id {
 	font-family: "WonderMail";
+}
+
+html, body {
+	margin: 0;
+	padding: 0;
+	background-color: #0b0d12;
+	overflow-x: hidden;
+}
+
+#bg-wrapper {
+	background-color: #0b0d12;
 }
 </style>
