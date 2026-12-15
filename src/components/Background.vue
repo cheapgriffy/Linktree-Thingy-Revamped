@@ -1,49 +1,53 @@
 <script setup>
-    import { ref, computed, onMounted } from 'vue';
+    import { computed, onMounted } from 'vue';
     import { getRandomInt, distanceToPourcentage } from '../scripts/GlobalClasses';
     import { useMouse, useWindowSize } from '@vueuse/core';
     import { paralax_power, curr_bg_image, bg_images } from '../scripts/settings';
 
-    const { x, y, sourceType } = useMouse();
+    const { x, y } = useMouse();
     const { width, height } = useWindowSize();
-    
-    // paralax works
-    // send reactively css variables to background
+
     const imageStyle = computed(() => {
-        const xOffset = distanceToPourcentage(x.value, width.value/2) * paralax_power.value * -1;
-        const yOffset = distanceToPourcentage(y.value, height.value/2) * paralax_power.value * -1;
-        
+        const power = paralax_power.value ?? 0;
+
+        const rawX = distanceToPourcentage(x.value, width.value / 2) * power * -0.1;
+        const rawY = distanceToPourcentage(y.value, height.value / 2) * power * -0.1;
+
+        const maxShiftPercent = 8;
+        const xPercent = Math.max(-maxShiftPercent, Math.min(maxShiftPercent, rawX));
+        const yPercent = Math.max(-maxShiftPercent, Math.min(maxShiftPercent, rawY));
+
+        const safeScale = 1 + (maxShiftPercent * 2) / 100 + 0.08;
+
         return {
-            position: 'absolute',
-            transform: `translate(${xOffset}px, ${yOffset}px) scale(${1 + paralax_power.value * 0.5})`,
-            width: "100vw",
-            height: "100vh",
+            position: 'fixed',
+            inset: '0',
+            width: '100%',
+            height: '100%',
             objectFit: 'cover',
             objectPosition: 'center',
-            zIndex: '-1',
-            top: "0%",
-            left: "0%",
+            transform: `translate3d(${xPercent}%, ${yPercent}%, 0) scale(${safeScale})`,
+            transformOrigin: 'center center',
+            zIndex: '0',
             pointerEvents: 'none',
             filter: 'blur(5px)',
+            willChange: 'transform',
         };
     });
 
-    // random background set
     const setRandomBackground = () => {
         const randomIndex = getRandomInt(0, bg_images.value.length - 1);
         curr_bg_image.value = bg_images.value[randomIndex];
     };
 
-    // mandatory inside of <script setup>
-    // fonction would be undefined otherwise
     onMounted(() => {
         setRandomBackground();
     });
 </script>
 
 <template>
-    <img  
-        :src="`/assets/Backgrounds/${curr_bg_image}`" 
+    <img
+        :src="`/assets/Backgrounds/${curr_bg_image}`"
         :style="imageStyle"
         alt="Background"
     >
